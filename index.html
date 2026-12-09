@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f8f4" />
+    <meta name="description" content="식단, 운동, 체중을 기록하고 나만의 건강한 습관을 만들어 보세요." />
+    <title>오늘핏 — 나를 위한 건강 루틴</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <script src="dashboard.js" defer></script>
+  </head>
+  <body>
+    <div id="auth-view" class="auth-screen">
+      <div class="auth-card">
+        <a class="brand" href="/" aria-label="오늘핏 홈">
+          <span class="brand-icon" aria-hidden="true">✳</span>
+          <span>오늘핏<span class="brand-period">.</span></span>
+        </a>
+        <div class="auth-welcome">
+          <p class="eyebrow">YOUR EVERYDAY WELLNESS</p>
+          <h1>작은 기록이 만드는<br /><span>건강한 변화</span></h1>
+          <p>나에게 맞는 속도로, 오늘부터 가볍게 시작해요.</p>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="계정 메뉴">
+          <button class="auth-tab active" id="login-tab" type="button" role="tab" aria-selected="true">로그인</button>
+          <button class="auth-tab" id="register-tab" type="button" role="tab" aria-selected="false">회원가입</button>
+        </div>
+        <form id="auth-form" class="auth-form">
+          <div class="form-field">
+            <label for="auth-email">이메일</label>
+            <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" />
+          </div>
+          <div class="form-field">
+            <label for="auth-password">비밀번호</label>
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="8자 이상 입력해 주세요" required minlength="8" maxlength="128" />
+          </div>
+          <div id="register-fields" class="register-fields" hidden>
+            <div class="form-field">
+              <label for="register-name">이름</label>
+              <input id="register-name" name="name" type="text" autocomplete="name" placeholder="이름" maxlength="40" />
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="register-age">나이</label>
+                <div class="unit-input"><input id="register-age" name="age" type="number" min="18" max="100" value="30" /><span>세</span></div>
+              </div>
+              <div class="form-field">
+                <label for="register-gender">성별</label>
+                <select id="register-gender" name="gender">
+                  <option value="female">여성</option>
+                  <option value="male">남성</option>
+                  <option value="other">선택 안 함</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="register-height">키</label>
+                <div class="unit-input"><input id="register-height" name="height" type="number" min="100" max="230" step="0.1" value="165" /><span>cm</span></div>
+              </div>
+              <div class="form-field">
+                <label for="register-weight">현재 체중</label>
+                <div class="unit-input"><input id="register-weight" name="weight" type="number" min="25" max="300" step="0.1" value="68" /><span>kg</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="register-target">목표 체중</label>
+                <div class="unit-input"><input id="register-target" name="targetWeight" type="number" min="25" max="300" step="0.1" value="65" /><span>kg</span></div>
+              </div>
+              <div class="form-field">
+                <label for="register-activity">평소 활동량</label>
+                <select id="register-activity" name="activity">
+                  <option value="low">낮음 · 주로 앉아서 생활</option>
+                  <option value="light" selected>가벼움 · 주 1–3회 활동</option>
+                  <option value="moderate">보통 · 주 3–5회 활동</option>
+                  <option value="high">높음 · 주 6–7회 활동</option>
+                </select>
+              </div>
+            </div>
+            <p class="form-hint">성인용 참고 정보예요. 목표는 언제든 마이페이지에서 바꿀 수 있어요.</p>
+          </div>
+          <p class="form-error" id="auth-error" role="alert"></p>
+          <button class="button primary full-button" id="auth-submit" type="submit">로그인 <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-privacy"><span aria-hidden="true">♧</span> 내 기록은 내 계정에서만 안전하게 관리돼요.</p>
+      </div>
+      <div class="auth-decoration" aria-hidden="true"><span>✳</span><span>☘</span><span>·</span></div>
+    </div>
+
+    <div id="app-view" class="app-shell" hidden>
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="오늘핏 홈">
+          <span class="brand-icon" aria-hidden="true">✳</span>
+          <span>오늘핏<span class="brand-period">.</span></span>
+        </a>
+        <div class="topbar-tools">
+          <label class="date-picker"><span aria-hidden="true">▦</span><input id="active-date" type="date" aria-label="기록 날짜 선택" /></label>
+          <button id="top-profile" class="user-chip" type="button">
+            <span class="avatar" id="user-avatar">나</span><span id="user-name-chip">내 정보</span>
+          </button>
+          <button class="icon-button logout-button" id="logout-button" type="button" aria-label="로그아웃" title="로그아웃">↪</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div id="global-error" class="global-error" role="alert" hidden></div>
+        <section class="page active" id="home-page" data-page="home">
+          <div class="page-heading home-heading">
+            <div><p class="eyebrow">YOUR DAILY DASHBOARD</p><h1><span id="greeting-name">안녕하세요</span>, 오늘도 잘하고 있어요 <span class="heading-spark">✳</span></h1><p id="today-label" class="page-subtitle">오늘의 작은 선택이 건강한 습관이 돼요.</p></div>
+            <button class="button soft-button" type="button" data-go="weight">＋ 오늘 체중 기록</button>
+          </div>
+
+          <div class="home-grid">
+            <article class="panel calorie-panel">
+              <div class="panel-heading"><div><p class="eyebrow">TODAY'S NUTRITION</p><h2>오늘의 섭취 칼로리</h2></div><span class="panel-icon green-icon" aria-hidden="true">◉</span></div>
+              <div class="calorie-content">
+                <div class="calorie-ring" id="calorie-ring"><div><strong id="calorie-eaten">0</strong><span>kcal</span></div></div>
+                <div class="calorie-detail"><span>하루 목표</span><strong><span id="calorie-goal">1,800</span> <small>kcal</small></strong><p id="calorie-remaining">오늘 기록을 시작해 볼까요?</p></div>
+              </div>
+              <div class="progress-track"><span id="calorie-progress-bar"></span></div>
+              <div class="progress-caption"><span>섭취량</span><strong id="calorie-progress-text">0%</strong></div>
+            </article>
+            <article class="panel habit-panel">
+              <div class="panel-heading"><div><p class="eyebrow">DAILY BALANCE</p><h2>오늘의 목표 달성률</h2></div><span class="panel-icon peach-icon" aria-hidden="true">✦</span></div>
+              <div class="habit-score"><strong id="daily-score">0<span>%</span></strong><span class="score-caption">오늘의 건강 루틴</span></div>
+              <div class="habit-breakdown"><div><span class="habit-dot meal-dot"></span><span>식단 목표</span><strong id="meal-score">0%</strong></div><div><span class="habit-dot exercise-dot"></span><span>운동 목표</span><strong id="exercise-score">0%</strong></div></div>
+              <p class="habit-note" id="habit-note">식사와 움직임을 기록하면 달성률이 보여요.</p>
+            </article>
+            <article class="panel weight-summary-panel">
+              <div class="panel-heading"><div><p class="eyebrow">YOUR WEIGHT JOURNEY</p><h2>체중 변화</h2></div><button class="text-button" type="button" data-go="weight">상세 보기 <span aria-hidden="true">→</span></button></div>
+              <div class="weight-summary">
+                <div><span>현재 체중</span><strong id="home-current-weight">— <small>kg</small></strong></div>
+                <div><span>목표까지</span><strong id="home-remaining-weight">— <small>kg</small></strong></div>
+                <div><span>총 변화</span><strong id="home-total-loss">— <small>kg</small></strong></div>
+              </div>
+              <div class="mini-chart" id="home-weight-chart" aria-label="최근 체중 변화 그래프"></div>
+            </article>
+            <article class="panel coach-panel">
+              <div class="panel-heading"><div><p class="eyebrow">YOUR GENTLE COACH</p><h2>오늘의 AI 코치</h2></div><span class="coach-badge"><span>✳</span> 기록 기반</span></div>
+              <div class="coach-message"><span class="coach-avatar" aria-hidden="true">✿</span><p id="coach-main">기록을 시작하면 오늘의 맞춤 피드백을 드릴게요.</p></div>
+              <div class="coach-tip"><span class="tip-icon" aria-hidden="true">↗</span><div><strong id="coach-tip-title">오늘의 작은 제안</strong><p id="coach-tip">물 한 잔과 가벼운 산책처럼 쉬운 것부터 시작해요.</p></div></div>
+              <div class="weekly-coach"><strong>이번 주 돌아보기</strong><p id="weekly-coach">일주일의 기록이 쌓이면 진행 상황을 요약해 드려요.</p></div>
+              <p class="coach-disclaimer">기록을 바탕으로 한 자동 안내이며 의료 진단이 아니에요.</p>
+            </article>
+          </div>
+
+          <article class="panel today-panel">
+            <div class="panel-heading"><div><p class="eyebrow">YOUR LOG TODAY</p><h2>오늘 기록 한눈에 보기</h2></div><button class="text-button" type="button" data-go="diet">기록 추가 <span aria-hidden="true">→</span></button></div>
+            <div class="today-log-grid">
+              <div><span class="today-log-icon food-icon" aria-hidden="true">♧</span><span>식사 기록</span><strong id="today-meal-count">0개</strong></div>
+              <div><span class="today-log-icon move-icon" aria-hidden="true">↗</span><span>운동 기록</span><strong id="today-exercise-count">0분</strong></div>
+              <div><span class="today-log-icon water-icon" aria-hidden="true">♡</span><span>체중 기록</span><strong id="today-weight-status">아직 없음</strong></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="diet-page" data-page="diet">
+          <div class="page-heading"><div><p class="eyebrow">NOURISH YOUR DAY</p><h1>오늘의 식단</h1><p class="page-subtitle">먹은 음식과 양을 기록하고 하루 섭취량을 확인해요.</p></div></div>
+          <div class="diet-layout">
+            <article class="panel form-panel">
+              <div class="panel-heading"><div><p class="eyebrow">ADD A MEAL</p><h2>음식 기록하기</h2></div><span class="panel-icon green-icon" aria-hidden="true">＋</span></div>
+              <form id="meal-form" class="entry-form">
+                <label class="form-field"><span>식사 구분</span><select name="meal" id="meal-type"><option value="아침">아침</option><option value="점심">점심</option><option value="저녁">저녁</option><option value="간식">간식</option></select></label>
+                <label class="form-field"><span>음식 검색</span><input name="food" id="food-search" type="search" list="food-options" placeholder="예: 현미밥, 달걀" autocomplete="off" required /><datalist id="food-options"></datalist><small class="field-hint" id="food-hint">음식 이름을 검색해 선택해 주세요.</small></label>
+                <label class="form-field"><span>먹은 양</span><div class="unit-input"><input name="amount" id="food-amount" type="number" min="1" max="3000" step="1" value="100" required /><span>g</span></div></label>
+                <div class="calorie-preview"><span>예상 칼로리</span><strong id="food-calorie-preview">— <small>kcal</small></strong></div>
+                <button class="button primary full-button" type="submit">식단 기록 저장 <span aria-hidden="true">＋</span></button>
+              </form>
+            </article>
+            <article class="panel intake-panel">
+              <div class="panel-heading"><div><p class="eyebrow">DAILY INTAKE</p><h2>하루 섭취 현황</h2></div><span class="tiny-date" id="diet-date-label"></span></div>
+              <div class="intake-total"><strong id="diet-total-calories">0</strong><span>/ <b id="diet-calorie-goal">1,800</b> kcal</span></div>
+              <div class="progress-track"><span id="diet-progress-bar"></span></div>
+              <p class="intake-note" id="diet-progress-note">개인 정보 기반 참고 목표예요.</p>
+              <div class="meal-total-list" id="meal-totals"></div>
+            </article>
+          </div>
+          <article class="panel records-panel">
+            <div class="panel-heading"><div><p class="eyebrow">MEAL HISTORY</p><h2>오늘 먹은 음식</h2></div><span class="record-count" id="meal-record-count">0개 기록</span></div>
+            <div class="meal-record-list" id="meal-record-list"></div>
+          </article>
+        </section>
+
+        <section class="page" id="exercise-page" data-page="exercise">
+          <div class="page-heading"><div><p class="eyebrow">MOVE WITH JOY</p><h1>운동 기록</h1><p class="page-subtitle">나에게 맞는 움직임을 고르고, 꾸준함을 기록해요.</p></div></div>
+          <div class="exercise-layout">
+            <article class="panel form-panel">
+              <div class="panel-heading"><div><p class="eyebrow">ADD MOVEMENT</p><h2>운동 기록하기</h2></div><span class="panel-icon peach-icon" aria-hidden="true">↗</span></div>
+              <form id="exercise-form" class="entry-form">
+                <label class="form-field"><span>운동 종류</span><select id="exercise-type" name="type"><option value="walking">걷기</option><option value="running">달리기</option><option value="cycling">자전거</option><option value="strength">근력 운동</option></select></label>
+                <label class="form-field"><span>운동 시간</span><div class="unit-input"><input id="exercise-minutes-input" name="minutes" type="number" min="1" max="600" value="30" required /><span>분</span></div></label>
+                <label class="form-field"><span>운동한 시간대</span><select id="exercise-time" name="time"><option value="07:00">아침 · 07:00</option><option value="08:00">아침 · 08:00</option><option value="12:30">점심 · 12:30</option><option value="18:00">저녁 · 18:00</option><option value="19:00" selected>저녁 · 19:00</option><option value="20:00">저녁 · 20:00</option></select></label>
+                <div class="calorie-preview"><span>예상 소모 칼로리</span><strong id="exercise-calorie-preview">— <small>kcal</small></strong></div>
+                <p class="field-hint full-span">체중과 운동 강도를 활용한 대략적인 추정치예요.</p>
+                <button class="button primary full-button" type="submit">운동 기록 저장 <span aria-hidden="true">＋</span></button>
+              </form>
+            </article>
+            <article class="panel weekly-exercise-panel">
+              <div class="panel-heading"><div><p class="eyebrow">THIS WEEK</p><h2>주간 운동 통계</h2></div><span class="panel-icon green-icon" aria-hidden="true">▥</span></div>
+              <div class="weekly-total"><strong id="weekly-exercise-minutes">0</strong><span>분</span><small>이번 주 운동 시간</small></div>
+              <div id="exercise-chart" class="bar-chart" aria-label="최근 7일 운동 시간 그래프"></div>
+            </article>
+          </div>
+          <article class="panel records-panel">
+            <div class="panel-heading"><div><p class="eyebrow">MOVEMENT HISTORY</p><h2>오늘의 운동</h2></div><span class="record-count" id="exercise-record-count">0개 기록</span></div>
+            <div class="exercise-record-list" id="exercise-record-list"></div>
+          </article>
+        </section>
+
+        <section class="page" id="weight-page" data-page="weight">
+          <div class="page-heading"><div><p class="eyebrow">ONE DAY AT A TIME</p><h1>체중 기록</h1><p class="page-subtitle">매일의 숫자보다 긴 흐름과 나의 노력을 함께 살펴봐요.</p></div></div>
+          <div class="weight-stats-grid">
+            <article class="panel stat-card"><span>현재 체중</span><strong id="weight-current">— <small>kg</small></strong><small id="weight-current-date">최근 기록</small></article>
+            <article class="panel stat-card"><span>목표 체중</span><strong id="weight-target">— <small>kg</small></strong><small>나의 설정 목표</small></article>
+            <article class="panel stat-card"><span>처음 기록한 체중</span><strong id="weight-start">— <small>kg</small></strong><small>기록 시작일</small></article>
+            <article class="panel stat-card"><span>목표까지 남은 체중</span><strong id="weight-remaining">— <small>kg</small></strong><small id="weight-total-change">총 변화 — kg</small></article>
+          </div>
+          <article class="panel weight-chart-panel">
+            <div class="panel-heading"><div><p class="eyebrow">WEIGHT TREND</p><h2>나의 체중 변화</h2></div><div class="segmented-control" role="group" aria-label="체중 그래프 기간"><button type="button" class="segment active" data-range="week">주간</button><button type="button" class="segment" data-range="month">월간</button></div></div>
+            <p class="chart-summary" id="weight-chart-summary">체중을 기록하면 변화 그래프를 볼 수 있어요.</p>
+            <div class="line-chart" id="weight-chart" aria-label="날짜별 체중 변화 그래프"></div>
+          </article>
+          <article class="panel weight-entry-panel">
+            <div class="panel-heading"><div><p class="eyebrow">DAILY CHECK-IN</p><h2>오늘 체중 기록</h2></div><span class="panel-icon green-icon" aria-hidden="true">＋</span></div>
+            <form id="weight-form" class="weight-form">
+              <label class="form-field"><span>체중</span><div class="unit-input"><input id="weight-entry" name="weight" type="number" min="25" max="300" step="0.1" placeholder="예: 68.2" required /><span>kg</span></div></label>
+              <button class="button primary" type="submit">체중 저장 <span aria-hidden="true">✓</span></button>
+            </form>
+            <p class="field-hint">체중은 하루 한 번 비슷한 시간에 기록하면 변화 흐름을 보기 좋아요. 같은 날짜 기록은 새 값으로 업데이트돼요.</p>
+          </article>
+        </section>
+
+        <section class="page" id="profile-page" data-page="profile">
+          <div class="page-heading"><div><p class="eyebrow">YOUR PROFILE</p><h1>마이페이지</h1><p class="page-subtitle">내 정보와 목표를 편하게 수정할 수 있어요.</p></div></div>
+          <div class="profile-layout">
+            <article class="panel profile-card">
+              <div class="profile-heading"><span class="large-avatar" id="profile-avatar">나</span><div><p class="eyebrow">MY ACCOUNT</p><h2 id="profile-display-name">내 정보</h2><p id="profile-email" class="profile-email"></p></div></div>
+              <form id="profile-form" class="profile-form">
+                <label class="form-field"><span>이름</span><input id="profile-name" name="name" type="text" maxlength="40" required /></label>
+                <div class="form-row">
+                  <label class="form-field"><span>나이</span><div class="unit-input"><input id="profile-age" name="age" type="number" min="18" max="100" required /><span>세</span></div></label>
+                  <label class="form-field"><span>성별</span><select id="profile-gender" name="gender"><option value="female">여성</option><option value="male">남성</option><option value="other">선택 안 함</option></select></label>
+                </div>
+                <div class="form-row">
+                  <label class="form-field"><span>키</span><div class="unit-input"><input id="profile-height" name="height" type="number" min="100" max="230" step="0.1" required /><span>cm</span></div></label>
+                  <label class="form-field"><span>현재 체중</span><div class="unit-input"><input id="profile-weight" name="weight" type="number" min="25" max="300" step="0.1" required /><span>kg</span></div></label>
+                </div>
+                <div class="form-row">
+                  <label class="form-field"><span>목표 체중</span><div class="unit-input"><input id="profile-target" name="targetWeight" type="number" min="25" max="300" step="0.1" required /><span>kg</span></div></label>
+                  <label class="form-field"><span>평소 활동량</span><select id="profile-activity" name="activity"><option value="low">낮음 · 주로 앉아서 생활</option><option value="light">가벼움 · 주 1–3회 활동</option><option value="moderate">보통 · 주 3–5회 활동</option><option value="high">높음 · 주 6–7회 활동</option></select></label>
+                </div>
+                <p id="profile-error" class="form-error" role="alert"></p>
+                <button class="button primary full-button" type="submit">변경 내용 저장 <span aria-hidden="true">✓</span></button>
+              </form>
+            </article>
+            <aside class="panel privacy-card">
+              <span class="privacy-icon" aria-hidden="true">♧</span><h2>나의 기록은 소중하니까</h2>
+              <p>계정별로 분리된 기록을 안전하게 관리해요. 로그아웃 후 다시 로그인해도 내 기록을 이어볼 수 있어요.</p>
+              <div class="privacy-list"><span>✓ 비밀번호 보호</span><span>✓ 계정별 기록 분리</span><span>✓ 날짜별 기록 저장</span></div>
+              <button class="button outline-button" id="profile-logout" type="button">로그아웃</button>
+              <p class="health-note">오늘핏은 생활 습관 관리용 참고 도구이며 의료 진단·치료를 대신하지 않아요. 급격한 감량이나 무리한 절식을 권장하지 않습니다.</p>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="하단 메뉴">
+        <button class="nav-button active" type="button" data-page-target="home" aria-current="page"><span class="nav-symbol" aria-hidden="true">⌂</span><span>홈</span></button>
+        <button class="nav-button" type="button" data-page-target="diet"><span class="nav-symbol" aria-hidden="true">♧</span><span>식단</span></button>
+        <button class="nav-button" type="button" data-page-target="exercise"><span class="nav-symbol" aria-hidden="true">↗</span><span>운동</span></button>
+        <button class="nav-button" type="button" data-page-target="weight"><span class="nav-symbol" aria-hidden="true">⌁</span><span>체중 기록</span></button>
+        <button class="nav-button" type="button" data-page-target="profile"><span class="nav-symbol" aria-hidden="true">○</span><span>마이페이지</span></button>
+      </nav>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>
